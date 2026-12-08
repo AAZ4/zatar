@@ -44,7 +44,7 @@ npx http-server -p 5500
 
 ### Sollte bald gemacht werden
 - [x] **Allergene-Hinweis** („Informationen zu Allergenen erhalten Sie im Restaurant“) unter die Speisekarte (DE + AR). *Bei der nächsten Änderung mitmachen.*
-- [ ] Google-Bewertungen: Namen der Bewerter nur abgekürzt zeigen.
+- [x] Google-Bewertungen: Namen der Bewerter nur abgekürzt zeigen.
 - [ ] **Domain**: `.de` bei INWX (Domaininhaber = Restaurant/Inhaber, Auto-Verlängerung an), Nameserver auf Cloudflare, Custom Domain im Worker eintragen. Bei Lieferando nach Übertragung von `zatar-darmstadt.de` fragen (läuft über takeaway.com), sonst `zatardarmstadt.de`.
 - [ ] Danach: **QR-Code für die Tüten** (Ziel: Startseite der eigenen Domain, SVG + PNG, Fehlerkorrektur H), `og:image` und `canonical` auf die neue Domain setzen, `noindex` entfernen.
 
