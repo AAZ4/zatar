@@ -15,15 +15,23 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 .is-loaded .loader { transform: translateY(-101%); pointer-events: none; }
 .loader__inner { position: relative; text-align: center; transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
 .is-loaded .loader__inner { opacity: 0; transform: translateY(-40px); }
-.loader__ar {
-  display: block; color: #c9a227; line-height: 1;
-  font: 700 clamp(4.2rem, 20vw, 7.5rem)/1 "Reem Kufi", "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif;
+/* Logo wie in der Kopfzeile: ZA-Monogramm, darunter ZATAR (Fraunces) und زعتر (Reem Kufi) – auf DE und AR identisch */
+.loader__mark {
+  display: block; width: clamp(6rem, 28vw, 8.5rem); aspect-ratio: 469 / 415; margin: 0 auto 1.4rem;
+  background: #c9a227;
+  -webkit-mask: url("../images/logo/za-monogramm.svg") center / contain no-repeat;
+          mask: url("../images/logo/za-monogramm.svg") center / contain no-repeat;
   animation: ldIn .9s cubic-bezier(.2,.7,.2,1) both;
 }
 .loader__lat {
-  display: block; margin-top: .9rem; padding-left: .6em; color: #f7f1e5;
-  font: 600 .95rem/1 Georgia, "Times New Roman", serif; letter-spacing: .6em;
-  animation: ldIn .9s .15s cubic-bezier(.2,.7,.2,1) both;
+  display: block; padding-left: .45em; color: #f7f1e5; direction: ltr;
+  font: 600 clamp(1.25rem, 5vw, 1.6rem)/1.1 "Fraunces", Georgia, "Times New Roman", serif; letter-spacing: .45em;
+  animation: ldIn .9s .12s cubic-bezier(.2,.7,.2,1) both;
+}
+.loader__ar {
+  display: block; margin-top: .5rem; color: #c9a227;
+  font: 700 clamp(1.7rem, 7vw, 2.2rem)/1.2 "Reem Kufi", "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif;
+  animation: ldIn .9s .22s cubic-bezier(.2,.7,.2,1) both;
 }
 .loader__progress { transition: opacity .4s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
 .loader__bar {

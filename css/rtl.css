@@ -18,8 +18,8 @@ h1, h2, h3 { line-height: 1.35; letter-spacing: 0 !important; }
 .swipe-hint, .hero__badge small, .rating__stars, .review__stars { letter-spacing: 0; text-transform: none; }
 .eyebrow { font-size: .9rem; }
 em, .story__frame small, .signature__name, .page-hero__sub { font-style: normal; }
-.brand__lat { letter-spacing: .3em; }          /* lateinischer Schriftzug ZATAR bleibt gesperrt */
-.loader__lat { direction: ltr; }
+.brand__lat { letter-spacing: .32em; }          /* lateinischer Schriftzug ZATAR bleibt gesperrt */
+.loader__lat { direction: ltr; letter-spacing: .45em; }
 
 /* Zahlen, Uhrzeiten, Telefonnummern und Preise immer von links nach rechts */
 .price, .dish-row__price, .hours td, .rating__score, a[href^="tel:"], .ltr { direction: ltr; unicode-bidi: isolate; }

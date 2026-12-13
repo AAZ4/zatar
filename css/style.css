@@ -21,6 +21,7 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
   --font-ar: "Reem Kufi", "Noto Kufi Arabic", sans-serif;
+  --font-brand: "Fraunces", Georgia, serif;   /* Logo-Schriftzug ZATAR – bleibt auch auf /ar/ gleich */
 
   --radius: 18px;
   --shadow: 0 20px 50px -20px rgba(31, 42, 28, .35);
@@ -81,9 +82,15 @@ p { margin: 0 0 1em; }
 }
 .nav.is-scrolled { background: rgba(31, 42, 28, .94); backdrop-filter: blur(10px); box-shadow: 0 8px 30px -12px rgba(0,0,0,.4); padding: 10px 0; }
 .nav__inner { display: flex; align-items: center; gap: 2rem; }
-.brand { display: flex; align-items: baseline; gap: .6rem; text-decoration: none; color: var(--cream); }
-.brand__ar { font-size: 1.9rem; font-weight: 700; color: var(--gold); line-height: 1; }
-.brand__lat { font-family: var(--font-display); letter-spacing: .3em; font-size: .95rem; font-weight: 600; }
+/* Logo-Block: Monogramm | feine Goldlinie | ZATAR über زعتر (wie auf der Tüte, aber zweizeilig) */
+.brand {
+  display: grid; grid-template-columns: auto auto; grid-template-areas: "mark lat" "mark ar";
+  align-items: center; column-gap: .8rem; row-gap: .1rem;
+  min-height: 44px; text-decoration: none; color: var(--cream);
+}
+.brand__lat, .brand__ar { padding-inline-start: .8rem; border-inline-start: 1px solid rgba(201, 162, 39, .45); }
+.brand__lat { grid-area: lat; align-self: end; font-family: var(--font-brand); font-size: .98rem; font-weight: 600; letter-spacing: .32em; line-height: 1.1; padding-top: .15rem; }
+.brand__ar { grid-area: ar; align-self: start; font-family: var(--font-ar); font-size: 1.2rem; font-weight: 700; color: var(--gold); line-height: 1.15; padding-bottom: .1rem; }
 .nav__links { display: flex; gap: 1.25rem; margin-left: auto; }
 .nav__links a { color: rgba(247, 241, 229, .85); text-decoration: none; font-size: .93rem; font-weight: 500; position: relative; }
 .nav__links a::after { content: ""; position: absolute; left: 0; bottom: -4px; height: 2px; width: 0; background: var(--gold); transition: width .3s var(--ease); }
@@ -442,7 +449,7 @@ address { font-style: normal; font-size: 1.15rem; line-height: 1.7; margin-botto
 .footer h3 { color: var(--cream); font-family: var(--font-body); font-weight: 700; line-height: 1.5; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 1rem; }
 .footer a { display: block; text-decoration: none; margin-bottom: .5rem; }
 .footer a:hover { color: var(--gold-light); }
-.brand--footer { margin-bottom: 1rem; }
+.footer .brand--footer { display: inline-grid; margin-bottom: 1rem; }   /* sonst macht ".footer a" daraus einen Block ohne Logo/Abstand */
 .footer__bottom { display: flex; justify-content: space-between; border-top: 1px solid rgba(247,241,229,.12); margin-top: 3rem; padding-top: 1.5rem; font-size: .85rem; }
 .footer__bottom [lang="ar"] { color: var(--gold); }
 
@@ -452,7 +459,7 @@ address { font-style: normal; font-size: 1.15rem; line-height: 1.7; margin-botto
 
 /* ---------- Legal pages ---------- */
 .legal { padding: 140px 0 80px; max-width: 760px; }
-.legal h1 { font-size: 2.4rem; }
+.legal h1 { font-size: clamp(1.9rem, 8vw, 2.4rem); hyphens: auto; overflow-wrap: break-word; }   /* „Datenschutzerklärung“ passt sonst am Handy nicht */
 .legal h2 { font-size: 1.4rem; margin-top: 2rem; }
 .page-legal .nav { background: var(--olive-900); }
 
@@ -618,4 +625,22 @@ address { font-style: normal; font-size: 1.15rem; line-height: 1.7; margin-botto
 .faq__a a { color: var(--sumac); text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .faq__item, .faq__item summary::after { transition: none; }
+}
+
+/* Original-Logo: ZA-Monogramm (images/logo/za-monogramm.svg), Farbe über Variable */
+.brand__mark {
+  grid-area: mark; align-self: center;
+  width: 2.7rem; aspect-ratio: 469 / 415;
+  background: var(--gold);
+  -webkit-mask: url("../images/logo/za-monogramm.svg") center / contain no-repeat;
+          mask: url("../images/logo/za-monogramm.svg") center / contain no-repeat;
+}
+.brand--footer .brand__mark { width: 3.3rem; }
+.brand--footer .brand__lat { font-size: 1.1rem; }
+.brand--footer .brand__ar { font-size: 1.35rem; }
+@media (max-width: 520px) {
+  .brand { column-gap: .65rem; }
+  .brand__mark { width: 2.4rem; }
+  .brand__lat { font-size: .88rem; }
+  .brand__ar { font-size: 1.08rem; }
 }
