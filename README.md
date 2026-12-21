@@ -47,7 +47,7 @@ Vier 50-Zoll-Bildschirme (quer), von links: 1 Manakish · 2 Fatayer & Arabische 
 - [x] **Hoster in `datenschutz.html` nennen**: Platzhalter „[HOSTING-ANBIETER ERGÄNZEN]“ durch Cloudflare, Inc. (USA, EU-US Data Privacy Framework) ersetzen. *Bei der nächsten Änderung mitmachen.*
 - [x] **„Alle Preise inkl. MwSt.“** unter die Speisekarte (DE + AR) – Preisangabenverordnung. *Bei der nächsten Änderung mitmachen.*
 - [ ] **Impressum** vom Inhaber bestätigen lassen: Name, Anschrift (Rheinstraße 44–46 ist korrekt), Telefon, E-Mail, USt-ID / Steuernummer-Angabe, Rechtsform.
-- [ ] **Datenschutzerklärung** an den tatsächlichen Stand anpassen (nach Fonts-Umstellung) und mit Generator (z. B. e-recht24) oder IHK/DEHOGA prüfen lassen.
+- [x] **Datenschutzerklärung** mit dem e-recht24-Generator (Gratis-Version, Quellenangabe bleibt drin) erstellt und an die Seite angepasst: keine Analyse-Tools, Cloudflare (DPF/AVV), lokale Schriften, Sprachwahl im localStorage, OpenStreetMap erst nach Klick, Aufsichtsbehörde Hessen. **Offen:** E-Mail-Platzhalter ersetzen (wie im Impressum), Inhaber liest gegen. Bei neuen Diensten (Formular, Google Maps, Statistik) Generator neu durchlaufen.
 - [ ] **Kling-Lizenz klären**: Künefe-Video (`images/kunefe/d|m/`) stammt aus dem Kling-Gratis-Tarif (Wasserzeichen). Kommerzielle Nutzung prüfen, ggf. 1 Monat Kling bezahlen und ohne Wasserzeichen neu exportieren, dann Einzelbilder neu erzeugen.
 - [ ] **Vegan-/Vegetarisch-Kennzeichnung** in `js/menu.js` vom Inhaber bestätigen lassen.
 - [ ] Nur eigene oder lizenzierte Bilder verwenden (keine Lieferando-/Uber-Eats-/Google-Fotos).

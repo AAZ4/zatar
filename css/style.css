@@ -457,6 +457,10 @@ address { font-style: normal; font-size: 1.15rem; line-height: 1.7; margin-botto
 .legal { padding: 140px 0 80px; max-width: 760px; }
 .legal h1 { font-size: clamp(1.9rem, 8vw, 2.4rem); hyphens: auto; overflow-wrap: break-word; }   /* „Datenschutzerklärung“ passt sonst am Handy nicht */
 .legal h2 { font-size: 1.4rem; margin-top: 2rem; }
+.legal h3 { font-size: 1.12rem; margin: 1.6rem 0 .5rem; overflow-wrap: break-word; }
+.legal h4 { font-family: var(--font-body); font-size: 1rem; font-weight: 600; margin: 1.2rem 0 .4rem; }
+.legal ul { padding-left: 1.3rem; }
+.legal li { margin-bottom: .35rem; }
 .page-legal .nav { background: var(--olive-900); }
 
 /* ---------- Karussell-Punkte ---------- */
