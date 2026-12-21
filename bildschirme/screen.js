@@ -249,54 +249,63 @@
     return null;
   }
   function featureHtml(f, cat) {
-    var it = findItem(cat, f.name) || { name: f.name, ar: f.ar };
+    var it = (f.name && findItem(cat, f.name)) || { name: f.titel || f.name, ar: f.ar, preis: f.preis };
     return '<article class="feat">' +
-      '<div class="feat__img"><img src="' + esc(f.bild) + '" alt="' + esc(it.name) + '"></div>' +
+      '<div class="feat__img"><img' + (f.klasse ? ' class="' + esc(f.klasse) + '"' : "") + ' src="' + esc(f.bild) + '" alt="' + esc(it.name) + '"></div>' +
       '<div class="feat__text">' +
         '<h3 class="feat__name">' + (it.star ? mark() : "") + esc(it.name) + badges(it, cat) + "</h3>" +
         '<span class="feat__ar" lang="ar" dir="rtl">' + esc(it.ar || f.ar || "") + "</span>" +
         (it.desc ? '<p class="feat__desc">' + esc(it.desc) + "</p>" : "") +
-        (it.price != null ? '<span class="feat__price">' + euro(it.price) + "</span>" : "") +
+        (it.price != null ? '<span class="feat__price">' + euro(it.price) + "</span>" : it.preis ? '<span class="feat__price">' + it.preis + "</span>" : "") +
       "</div></article>";
   }
   function karten(keys) {
     var c = collect(keys), single = keys.length === 1, first = M[keys[0]] || {};
-    var cols, heads, bilder = "";
+    var cats = keys.map(function (k) { return M[k]; }).filter(Boolean);
+    /* Alle drei Bildschirme wie Bildschirm 1: oben die Titel, darunter zwei große Fotokarten,
+       darunter zwei Listen; links die Leiste mit Logo und Legende.
+       Fotokarte: name = Gericht mit Preis, bereich = ganze Kategorie mit „ab“-Preis. */
+    function fundort(f) {
+      for (var i = 0; i < cats.length; i++) { var it = f.name && findItem(cats[i], f.name); if (it) return { it: it, cat: cats[i] }; }
+      return null;
+    }
+    var feats = fotoListe().slice(0, 2);
+    var gezeigt = feats.map(fundort).filter(Boolean).map(function (x) { return x.it; });
+    function ohne(items) { return items.filter(function (it) { return gezeigt.indexOf(it) < 0; }); }
+    var lists, heads;
     if (single) {
-      var feats = fotoListe().filter(function (f) { return f.name && findItem(first, f.name); }).slice(0, 2);
-      var rest = first.items.filter(function (it) { return !feats.some(function (f) { return findItem(first, f.name) === it; }); });
-      var half = Math.ceil(rest.length / 2);
-      cols = (feats.length ? ['<div class="karten__feats">' + feats.map(function (f) { return featureHtml(f, first); }).join("") + "</div>"] : [])
-        .concat([rest.slice(0, half), rest.slice(half)].map(function (part) {
-          return '<section class="karte">' + listHtml(part, first, 1) + "</section>";
-        }));
+      var rest = ohne(first.items), half = Math.ceil(rest.length / 2);
+      lists = [[rest.slice(0, half), first], [rest.slice(half), first]];
       heads = '<header class="karten__title">' + headHtml(first, "head--karten") + "</header>";
     } else {
-      cols = keys.map(function (k) { return '<section class="karte">' + listHtml(M[k].items, M[k], 1) + "</section>"; });
-      /* Mehrere Kategorien: Fotos (Reihenfolge wie die Spalten) in der Leiste statt des Spruchs */
-      bilder = fotoListe().slice(0, 2).map(function (f) {
-        return '<img class="karten__foto' + (f.klasse ? " " + esc(f.klasse) : "") + '" src="' + esc(f.bild) + '" alt="">';
-      }).join("");
+      lists = cats.map(function (k) { return [ohne(k.items), k]; });
       heads = '<header class="karten__heads" style="--n:' + keys.length + '">' +
         keys.map(function (k) { return headHtml(M[k], "head--karten"); }).join("") + "</header>";
     }
+    var cols = (feats.length ? ['<div class="karten__feats">' + feats.map(function (f) {
+        var x = fundort(f);
+        if (x) return featureHtml(f, x.cat);
+        var b = f.bereich && M[f.bereich];
+        if (b) {
+          var min = Math.min.apply(null, b.items.map(function (i) { return i.price; }).filter(function (p) { return p != null; }));
+          return featureHtml({ bild: f.bild, klasse: f.klasse, titel: b.title, ar: b.titleAr || b.ar, preis: isFinite(min) ? "ab " + euro(min) : "" }, b);
+        }
+        return featureHtml(f, first);
+      }).join("") + "</div>"] : [])
+      .concat(lists.map(function (l) { return '<section class="karte">' + listHtml(l[0], l[1], 1) + "</section>"; }));
     stage.innerHTML =
       '<div class="karten side-ar">' +
         '<aside class="karten__side">' +
           '<div class="karten__brand">' + brand() + '<p class="ruled">' + esc(C.unterzeile || "Arabische Bäckerei & Küche") + "</p></div>" +
-          (bilder ? '<div class="karten__fotos">' + bilder + "</div>" : slogan()) +
           '<div class="karten__legend">' + legendHtml(c.used) + "</div>" +
           (C.fusszeile ? '<p class="karten__note">' + esc(C.fusszeile) + "</p>" : "") +
         "</aside>" +
         '<div class="karten__main">' + heads +
-          '<div class="karten__body' + (single && cols.length === 3 ? " has-feats" : "") + '" style="--n:' + cols.length + '">' + cols.join("") + "</div>" +
+          '<div class="karten__body' + (feats.length ? " has-feats" : "") + '" style="--n:2">' + cols.join("") + "</div>" +
         "</div>" +
       "</div>";
     stage.querySelectorAll(".feat img").forEach(function (img) {
       img.addEventListener("error", function () { img.closest(".feat__img").remove(); });
-    });
-    stage.querySelectorAll(".karten__foto").forEach(function (img) {
-      img.addEventListener("error", function () { img.remove(); });
     });
   }
 
@@ -319,7 +328,7 @@
       body = [0, 1, 2].map(function (i) {
         return '<section class="teller__col">' + listHtml(its.slice(i * per, (i + 1) * per), first, 1) + "</section>";
       }).join("");
-      top = '<header class="teller__top">' + brand() + titel(first) + sub + "</header>";
+      top = '<header class="teller__top">' + brand() + sub + titel(first) + "</header>";   /* Unterzeile direkt unter dem Logo, wie auf 2 und 3 */
     } else {
       /* Mehrere Kategorien: Kopf wie auf Bildschirm 1 (Logo + Unterzeile, Ecken frei für Fotos),
          jede Spalte bekommt ihren Titel im selben Stil wie „Manakish“ */
@@ -330,7 +339,7 @@
       top = '<header class="teller__top">' + brand() + sub + "</header>";
     }
     stage.innerHTML =
-      '<div class="teller side-ar' + (single ? " teller--single" : "") + (fotos.length ? " has-plates" : "") + '">' + plates + top +
+      '<div class="teller side-ar' + (single ? " teller--single" : "") + (fotos.length ? " has-plates" : "") + '" data-nr="' + esc(nr) + '">' + plates + top +
         '<div class="teller__body" style="--n:' + (single ? 3 : keys.length) + '">' + body + "</div>" +
         '<footer class="foot"><span class="foot__legend">' + legendHtml(c.used) + "</span>" +
           (C.fusszeile ? '<span class="foot__note">' + esc(C.fusszeile) + "</span>" : "") + "</footer>" +
@@ -430,6 +439,20 @@
   }
 
   /* ---------- Video-Wand ---------- */
+  /* Instagram: Logo (Glyphe, einfarbig) + Name + QR-Code (führt zu instagram.com/zatar.patisserie, geprüft) */
+  var INSTA_GLYPH = '<svg class="insta__glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/>' +
+    '<circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor"/></svg>';
+  function instaHtml(cls) {
+    var name = C.instagram || "zatar.patisserie";
+    return '<div class="insta ' + cls + '">' +
+      '<div class="insta__qr"><img src="insta-qr.svg" alt="QR-Code zu Instagram @' + esc(name) + '"></div>' +
+      '<div class="insta__text">' +
+        '<p class="insta__call">Folgt uns auf Instagram</p>' +
+        '<p class="insta__name">' + INSTA_GLYPH + "@" + esc(name) + "</p>" +
+        '<p class="insta__ar" lang="ar" dir="rtl">تابعونا على إنستغرام</p>' +
+      "</div></div>";
+  }
+
   function videoWall() {
     var list = (C.videos || []).slice();
     if (P.get("video")) list = [P.get("video")];   // nur zum Testen: screen.html?nr=4&video=…
@@ -440,8 +463,8 @@
           '<p class="ruled">' + esc(C.unterzeile || "Arabische Bäckerei & Küche") + "</p>" +
           '<div class="vid__slogan"><p class="vid__tag">Frisch aus dem Steinofen</p><span class="vid__sep"></span>' +
           '<p class="vid__tag-ar" lang="ar" dir="rtl">فريش من الفرن</p></div>' +
-          '<p class="vid__insta">@zatar.patisserie</p></div>' +
-        brand("brand--corner") +
+          instaHtml("insta--gross") + "</div>" +
+        brand("brand--corner") + instaHtml("insta--ecke") +
       "</div>";
     var wall = stage.querySelector(".vid");
     var v = stage.querySelector("video");
@@ -468,10 +491,18 @@
     play();
   }
 
-  /* ---------- Skalierung 1920 × 1080 → jeder Bildschirm ---------- */
+  /* ---------- Skalierung: gestaltet für 1920 × 1080, füllt aber jedes Fenster ganz ----------
+     Ist das Fenster breiter als 16:9 (z. B. Laptop mit Browserleisten), wird die Fläche breiter;
+     ist es höher (z. B. 16:10), wird sie höher. Die Höhe bzw. Breite bleibt bei 1080 bzw. 1920 px,
+     sodass Schriften gleich groß wirken. Extreme Formate werden begrenzt (dann schmale Ränder). */
   function scale() {
-    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    var w = window.innerWidth, h = window.innerHeight, W = 1920, H = 1080, s;
+    if (w / h >= 1920 / 1080) { s = h / 1080; W = Math.min(Math.round(w / s), 2592); }   /* bis 2,4 : 1 */
+    else { s = w / 1920; H = Math.min(Math.round(h / s), 1536); }                         /* bis 1,25 : 1 */
+    stage.style.width = W + "px";
+    stage.style.height = H + "px";
     stage.style.transform = "translate(-50%, -50%) scale(" + s + ")";
+    return W + "x" + H;
   }
 
   /* ---------- Neu laden (nur wenn der Server erreichbar ist, sonst bleibt die Tafel stehen) ---------- */
@@ -486,8 +517,13 @@
   }
 
   if (plan.video) videoWall(); else board();
-  scale();
-  window.addEventListener("resize", function () { scale(); });
+  var groesse = scale(), neuTimer;
+  window.addEventListener("resize", function () {
+    var g = scale();
+    if (g === groesse) return;
+    clearTimeout(neuTimer);
+    neuTimer = setTimeout(function () { groesse = g; fit(); }, 250);   /* Schriftgrößen an die neue Fläche anpassen */
+  });
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
     fit();
     document.documentElement.classList.add("is-ready");

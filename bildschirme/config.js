@@ -26,6 +26,7 @@ window.ZATAR_SCREENS = {
   //       Stil F „teller“: die ersten zwei PNGs ragen oben links/rechts ins Bild (3. und 4. unten) – auch auf Bildschirm 2 und 3.
   // eckfotos (Bildschirm mit einer Kategorie, olive/creme): Fotos oder Videos für die Ecken oben links und rechts,
   //       z. B. eckfotos: ["fotos/links.png", { video: "fotos/rechts.mp4", nurIn: "creme", rand: "weich" }].
+  //       In E (karten) zeigen die zwei Fotos eine Kachel: name = Gericht mit Preis, bereich = Kategorie mit „ab“-Preis.
   //       nurIn/nichtIn = nur in / nicht in diesen Stilen (gilt auch bei foto). Leer lassen = Ecken bleiben frei.
   bildschirme: {
     1: { bereiche: ["manakish"], spalten: 2, foto: [
@@ -41,15 +42,18 @@ window.ZATAR_SCREENS = {
     ] },
     // Bildschirm 2 und 3: Fotos in Stil F („teller“, in den Ecken) und E („karten“, in der linken Leiste)
     2: { bereiche: ["fatayer", "teller"], foto: [
-      { bild: "fotos/fatayer-freigestellt.png", nurIn: ["teller", "karten"] },
-      { bild: "fotos/foul-freigestellt.png", nurIn: ["teller", "karten"] }
+      { bild: "fotos/fatayer-freigestellt.png", bereich: "fatayer", nurIn: ["teller", "karten"], klasse: "plate--dreieck" },
+      { bild: "fotos/foul-freigestellt.png", name: "Foul mit Joghurt", nurIn: ["teller", "karten"] }
     ] },
     3: { bereiche: ["pizza", "drinks"], foto: [
-      { bild: "fotos/pizza-freigestellt.png", nurIn: ["teller", "karten"] },
-      { bild: "fotos/tee-freigestellt.png", nurIn: ["teller", "karten"], klasse: "plate--flach" }   // flaches Querformat: kleiner, ganz sichtbar
+      { bild: "fotos/pizza-freigestellt.png", bereich: "pizza", nurIn: ["teller", "karten"], klasse: "plate--rund" },
+      { bild: "fotos/tee-freigestellt.png", name: "Schwarzer Tee", nurIn: ["teller", "karten"], klasse: "plate--flach" }   // flaches Querformat: kleiner, ganz sichtbar
     ] },
     4: { video: true }
   },
+
+  // Instagram-Name für Bildschirm 4 (Text). Der QR-Code liegt als bildschirme/insta-qr.svg bei – bei neuem Namen neu erzeugen.
+  instagram: "zatar.patisserie",
 
   // Werbevideos für Bildschirm 4: MP4-Dateien in den Ordner bildschirme/videos/ legen
   // und hier eintragen. Sie laufen nacheinander in Endlosschleife, ohne Ton.

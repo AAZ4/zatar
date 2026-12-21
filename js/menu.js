@@ -33,7 +33,7 @@ window.ZATAR_MENU = {
       { name: "Lahmajin (Antap)", ar: "لحم بعجين", desc: "Nach Art des türkischen Lahmacun", price: 2.5, star: true },
       { name: "Tushka", ar: "توشكا", desc: "Hackfleisch mit Käse und Ei obendrauf", price: 3.5 },
       { name: "Salami", ar: "سلامي مع جبنة", desc: "Salami und Käse", price: 2.5 },
-      { name: "Fleisch-Scheiben", ar: "شرائح لحم", desc: "Rindfleisch-Streifen", price: 4.5 },
+      { name: "Fleisch-Scheiben", ar: "شرحات", desc: "Rindfleisch-Streifen", price: 4.5 },
       { name: "Hausgemachte Sucuk", ar: "سجق سوري", desc: "Hausgemachte Sucuk und Hähnchenwurst", price: 3.0 },
       { name: "Martadella", ar: "مرتديلا بندورة جبنة", desc: "Hähnchenwurst, Tomaten und Käse", price: 3.0 }
     ]
@@ -111,6 +111,7 @@ window.ZATAR_MENU = {
       { name: "Ayran", ar: "عيران", desc: "Joghurtgetränk", price: 2.0, veg: true },
       { name: "Capri-Sonne", ar: "كابري زون", desc: "", price: 1.5, veg: true },
       { name: "Eistee", ar: "شاي مثلّج", desc: "", price: 1.5, veg: true },
+      { name: "Schwarzer Tee", ar: "شاي", desc: "", price: 2.0, veg: true },
       { name: "Mokka", ar: "قهوة موكا", desc: "", price: 2.0, veg: true }
     ]
   }

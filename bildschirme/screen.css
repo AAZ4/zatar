@@ -1,6 +1,6 @@
 /* =========================================================
    Zatar – Bildschirme im Restaurant (4 × 50", quer)
-   Gestaltet auf einer festen Fläche von 1920 × 1080 px; screen.js skaliert sie
+   Gestaltet auf einer Fläche von 1920 × 1080 px (bei anderem Seitenverhältnis breiter/höher); screen.js skaliert sie
    auf den echten Bildschirm (Full HD = 1:1, 4K = 2×).
 
    Gestaltung nach der Tüte: einfarbig, ruhig, feine Linien, klare Hierarchie.
@@ -62,15 +62,15 @@
 
 [data-stil="karten"],
 [data-stil="teller"] {
-  /* E und F: Farben wie D – Grund Cloud Dancer, Deutsch in Burgund, Arabisch schwarz, Linien und Raute dunkles Gold.
+  /* E und F: Farben wie D, aber Deutsch in hellerem Weinrot (#7a1c2e) – Grund Cloud Dancer, Arabisch schwarz, Linien und Raute dunkles Gold.
      E: weißer Hintergrund, darauf Karten in Cloud Dancer. */
   --bg: #f0eee9;
   --bg-2: #e6e2d8;
-  --text: #4a0f1c;
-  --muted: rgba(74, 15, 28, .78);
+  --text: #7a1c2e;              /* Weinrot (Ton 2), heller als D – Kontrast ≈ 9 : 1 */
+  --muted: rgba(122, 28, 46, .8);
   --accent: #7a600f;
   --ar: #000000;
-  --line: rgba(74, 15, 28, .14);
+  --line: rgba(122, 28, 46, .14);
   --veg: #3c6a2a;
   --logo-mark: #000000;
 }
@@ -205,6 +205,8 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 
 /* Empfehlung des Hauses: kleine Raute in der Akzentfarbe */
 .mark { flex: none; width: .34em; height: .34em; background: var(--accent); transform: rotate(45deg); margin-right: .12em; }
+/* Die gedrehte Raute ragt ≈ 0,07em über ihre Box hinaus – am Listenrand etwas Abstand, sonst schneidet die Liste die Spitze ab */
+.item .mark { margin-left: .08em; }
 
 /* Vegetarisch / vegan: Blatt im Kreis (Ring = vegetarisch, gefüllt = vegan, gestrichelt + * = auf Wunsch vegan) */
 .tag {
@@ -250,7 +252,28 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .vid__tag { margin: 0; font: italic 400 54px/1.2 var(--f-head); }
 .vid__sep { width: 1.5px; height: 56px; align-self: center; background: var(--accent); }
 .vid__tag-ar { margin: 0; font: 700 66px/1.2 var(--f-ar); color: var(--ar, var(--accent)); }
-.vid__insta { margin: 64px 0 0; font: 500 26px/1 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+/* Instagram-Block: QR-Code immer auf weißer Karte (mit Ruhezone, damit Handys ihn sicher lesen) */
+.insta { display: flex; align-items: center; gap: 36px; text-align: left; }
+.insta__qr { flex: none; background: #ffffff; padding: 16px; border-radius: 18px; box-shadow: 0 10px 28px rgba(0, 0, 0, .12); }
+.insta__qr img { display: block; width: 100%; height: 100%; }
+.insta__text { display: grid; gap: 10px; }
+.insta__text p { margin: 0; }
+.insta__call { font: 500 24px/1 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.insta__name { display: flex; align-items: center; gap: 16px; font: 600 46px/1.1 var(--f-head); color: var(--text); }
+.insta__glyph { flex: none; width: 1.05em; height: 1.05em; color: var(--accent); }
+.insta__ar { font: 700 36px/1.4 var(--f-ar); color: var(--ar, var(--accent)); }
+.insta--gross { margin-top: 64px; }
+.insta--gross .insta__qr { width: 214px; height: 214px; }
+.is-fallback .brand--hero { height: 330px; }
+/* Über laufenden Videos: kleiner Block unten links, auf weißer Karte */
+.insta--ecke { position: absolute; left: 40px; bottom: 36px; gap: 18px; padding: 14px 24px 14px 14px; background: #ffffff; border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
+.insta--ecke .insta__qr { width: 150px; height: 150px; padding: 8px; box-shadow: none; }
+.insta--ecke .insta__call { color: #555; font-size: 18px; }
+.insta--ecke .insta__name { font-size: 32px; color: #111; }
+.insta--ecke .insta__glyph { color: #111; }
+.insta--ecke .insta__ar { font-size: 26px; color: #111; }
+.is-fallback .insta--ecke { display: none; }
 .brand--corner {
   position: absolute; right: 44px; bottom: 40px; height: 96px;
   background: #ffffff; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .55));   /* auf dem Video immer weiß */
@@ -425,19 +448,15 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .slogan { margin: auto 0; display: grid; gap: 10px; }
 .slogan__de { font: italic 400 38px/1.15 var(--f-head); color: var(--text); }
 .slogan__ar { font: 700 46px/1.45 var(--f-ar); color: var(--ar, var(--accent)); }
-/* Bildschirm 2 und 3: die zwei Gerichtsfotos in der Leiste, oben das der linken, unten das der rechten Spalte */
-.karten__fotos { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
-.karten__foto { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 14px 18px rgba(74, 15, 28, .16)); }
-.karten__foto.plate--flach { transform: scale(.9); }
 .karten__legend {
-  align-self: stretch; display: grid; justify-items: start; gap: 14px;
-  padding-top: 22px; border-top: 1px solid var(--line);
-  font: 400 22px/1.3 var(--f-text); color: var(--muted);
+  margin-top: auto; align-self: stretch; display: grid; justify-items: start; gap: 10px;
+  padding-top: 18px; border-top: 1px solid var(--line);
+  font: 400 20px/1.25 var(--f-text); color: var(--muted);
 }
 .karten__legend .foot__key, .karten__legend { white-space: nowrap; }
 .karten__legend .foot__key { display: inline-flex; align-items: center; gap: 12px; }
-.karten__legend .mark { font-size: 40px; margin: 0; }
-.karten__legend .tag { --sz: 30px; border-width: 2.5px; }
+.karten__legend .mark { font-size: 34px; margin: 0; }
+.karten__legend .tag { --sz: 26px; border-width: 2.5px; }
 .karten__legend .tag--wunsch { margin-right: 6px; }
 .karten__legend .tag--wunsch::after { font-size: 22px; }
 .karten__note { margin: 0; font: 400 19px/1.3 var(--f-text); color: var(--muted); }
@@ -446,19 +465,34 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .karten__title { display: flex; justify-content: center; }
 .karten__heads { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 28px; }
 .head--karten {
-  justify-content: center; gap: 26px; margin: 0; padding: 0 30px 12px;
-  border-bottom: 2px solid var(--accent); justify-self: center; max-width: 100%; min-width: 0;
+  justify-content: center; gap: 26px; margin: 0; padding: 0 30px; border-bottom: 0;
+  justify-self: center; max-width: 100%; min-width: 0;
 }
 .karten .head--karten .head__title { font: italic 400 calc(70px * var(--hf, 1))/1 var(--f-head); color: var(--text); }
 .karten .head--karten .head__ar { font-size: calc(62px * var(--hf, 1)); line-height: 1; color: var(--ar, var(--accent)); }
 
 .karten__body { min-height: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 26px; }
 /* Bildschirm 1: die Gerichte mit Foto quer als obere Reihe, darunter zwei breite Listen */
-.karten__body.has-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); row-gap: 24px; }
+.karten__body.has-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); row-gap: 20px; }
 .has-feats .karten__feats { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; }
-.has-feats .feat { grid-template-rows: none; grid-template-columns: 290px minmax(0, 1fr); height: 230px; }
-.has-feats .feat__img { padding: 14px 10px 14px 16px; }
-.has-feats .feat__text { align-content: center; padding: 18px 28px 18px 14px; }
+.has-feats .feat { grid-template-rows: none; grid-template-columns: 250px minmax(0, 1fr); height: 184px; }
+.feat__img img.plate--dreieck { transform: rotate(28deg) scale(.95); }
+/* Fotokarten mit „Pop-out“: das Gericht ist größer als sein Feld und ragt oben und links aus der Karte heraus,
+   mit kräftigerem Schatten – wirkt, als käme es aus dem Bild heraus */
+.has-feats .feat { overflow: visible; }
+.has-feats .feat__img { position: relative; padding: 0; border-radius: 26px 0 0 26px; }
+.has-feats .feat__img img {
+  position: absolute; left: -18px; top: -30px; width: calc(100% + 14px); height: calc(100% + 34px);
+  max-width: none; max-height: none; z-index: 1;
+  filter: drop-shadow(0 22px 18px rgba(0, 0, 0, .30)) drop-shadow(0 6px 6px rgba(0, 0, 0, .18));
+}
+.has-feats .feat__text { align-content: center; padding: 14px 26px 14px 12px; }
+/* Fotokarte: Name, darunter Arabisch, Beschreibung und Preis – passt auch bei langen Namen („Foul mit Joghurt“) */
+.has-feats .feat__text { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "ar" "desc" "price"; row-gap: 4px; }
+.has-feats .feat__name { font-size: 36px; }
+.has-feats .feat__ar { justify-self: start; font-size: 32px; line-height: 1.25; }
+.has-feats .feat__desc { font-size: 19px; }
+.has-feats .feat__price { font-size: 36px; margin-top: 2px; }
 .karte { min-height: 0; min-width: 0; padding: 12px 28px; display: grid; }
 
 .karten__feats { min-height: 0; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); row-gap: 26px; }
@@ -487,7 +521,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .teller {
   position: relative; height: 100%; overflow: hidden;
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto; row-gap: 24px;
-  padding: 36px 96px 32px;
+  padding: 28px 96px 32px;
 }
 .plate { position: absolute; z-index: 0; width: 500px; pointer-events: none; filter: drop-shadow(0 26px 24px rgba(0, 0, 0, .28)) drop-shadow(0 6px 6px rgba(0, 0, 0, .16)); }
 .plate--1 { left: -150px; top: -120px; transform: rotate(-12deg); }
@@ -501,14 +535,20 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .teller:not(.teller--single) .plate--1 { left: -175px; top: -245px; }
 /* Querformat (z. B. Teeglas): kleiner und tiefer, damit Glas und Untertasse ganz zu sehen sind */
 .teller:not(.teller--single) .plate--flach { width: 290px; right: 22px; top: -58px; transform: rotate(4deg); }
+/* Bildschirm 2: die drei dreieckigen Fatayer gedreht in der freien Ecke – frei von Titel und erster Zeile */
+.teller[data-nr="2"] .plate--dreieck { width: 330px; left: -30px; top: -140px; transform: rotate(60deg); }
+/* Bildschirm 3 (Pizza & Getränke): kurze Getränkeliste → etwas mehr Kopfraum, damit Pizza und Teeglas fast ganz zu sehen sind */
+.teller[data-nr="3"] .teller__top { padding-bottom: 62px; }
+.teller[data-nr="3"] .plate--rund { width: 400px; left: -96px; top: -118px; transform: rotate(-8deg); }
+.teller[data-nr="3"] .plate--flach { width: 310px; right: 16px; top: -24px; transform: rotate(3deg); }
 
 .teller__top { position: relative; z-index: 1; padding-bottom: 4px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.teller__top .brand { height: 104px; }
+.teller__top .brand { height: 92px; }   /* Logo und Unterzeile auf allen drei Bildschirmen gleich */
 /* Mehrere Kategorien: Kopf wie Bildschirm 1, jede Spalte mit eigenem Titel im Stil von „Manakish“ */
 .teller__title--col { align-self: center; margin: 0 0 4px; padding-bottom: 8px; font-size: calc(70px * var(--hf, 1)); }
 .teller__title--col .teller__title-ar { font-size: calc(60px * var(--hf, 1)); }
-.teller:not(.teller--single) .teller__top .brand { height: 92px; }
-.teller:not(.teller--single) .teller__sub { margin-top: 8px; }
+.teller .teller__top .teller__sub { margin-top: 8px; }
+.teller--single .teller__title { margin-top: 10px; }
 .teller:not(.teller--single) { row-gap: 12px; padding-top: 28px; padding-bottom: 24px; }
 .teller__title { margin: 6px 0 0; padding-bottom: 16px; max-width: 100%; display: flex; align-items: baseline; gap: 30px; white-space: nowrap; font: 600 calc(104px * var(--hf, 1))/1 var(--f-head); letter-spacing: -.015em; }
 .teller__title-ar { font: 700 calc(88px * var(--hf, 1))/1.15 var(--f-ar); color: var(--ar, var(--accent)); }
