@@ -255,10 +255,6 @@ html.lenis, html.lenis body { height: auto; }
 .marquee__track span[lang="ar"] { font-family: var(--font-ar); color: var(--gold-light); }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
-/* 3D-Karten */
-.signature__grid, .spice__grid, .reviews__grid, .order__buttons { perspective: 1200px; }
-.dish, .spice, .review { transform-style: preserve-3d; will-change: transform; }
-
 /* ---------- Features ---------- */
 .features { background: var(--olive-800); color: var(--cream); padding: 60px 0; }
 .features__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }

@@ -1,0 +1,1 @@
+Werbevideos für Bildschirm 4 hier ablegen (MP4, H.264, 1920×1080) und in ../config.js eintragen.

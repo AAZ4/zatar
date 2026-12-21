@@ -1,0 +1,528 @@
+/* =========================================================
+   Zatar – Bildschirme im Restaurant (4 × 50", quer)
+   Gestaltet auf einer festen Fläche von 1920 × 1080 px; screen.js skaliert sie
+   auf den echten Bildschirm (Full HD = 1:1, 4K = 2×).
+
+   Gestaltung nach der Tüte: einfarbig, ruhig, feine Linien, klare Hierarchie.
+   - Eine Schriftfarbe für Namen und Preise, Akzentfarbe nur für Arabisch,
+     Linien unter den Überschriften und die Empfehlung.
+   - Links eine Seitenleiste: Logo, Foto (falls hinterlegt) und Empfehlungen groß.
+   Lesbarkeit aus 3–6 m: Gerichte und Preise 38 px, Arabisch 30 px, Beschreibung ≥ 22 px.
+   Schriften über Variablen (--f-…), damit sie später ohne Umbau tauschbar sind.
+   ========================================================= */
+
+/* ---------- Stile (Farbwerte unverändert) ---------- */
+:root,
+[data-stil="cloud"] {
+  /* Pantone 11-4201 TCX „Cloud Dancer“ (Bildschirmwert #F0EEE9) – passend zur neuen Wandfarbe */
+  --bg: #f0eee9;
+  --bg-2: #e6e2d8;
+  --text: #1f2a1c;              /* Olive 900 – Kontrast ≈ 13 : 1 */
+  --muted: #55574c;             /* ≈ 6,5 : 1 */
+  --accent: #7a600f;            /* dunkles Gold – ≈ 5 : 1 */
+  --line: rgba(31, 42, 28, .13);
+  --veg: #3c6a2a;               /* Blattgrün */
+  --logo-mark: #000000;         /* Original: schwarz auf hell */
+}
+[data-stil="olive"] {
+  /* Hausfarben der Website: dunkles Olivgrün + Gold */
+  --bg: #1f2a1c;
+  --bg-2: #2b3a26;
+  --text: #f7f1e5;
+  --muted: rgba(247, 241, 229, .72);
+  --accent: #c9a227;
+  --line: rgba(201, 162, 39, .2);
+  --veg: #9fcb78;
+  --logo-mark: #ffffff;         /* Original: weiß auf dunkel */
+}
+[data-stil="burgund"] {
+  /* Tiefes Burgunderrot mit Gold und Creme */
+  --bg: #4a0f1c;
+  --bg-2: #63182a;
+  --text: #f7f1e5;
+  --muted: rgba(247, 241, 229, .74);
+  --accent: #e3be62;
+  --line: rgba(227, 190, 98, .22);
+  --veg: #b9dc94;
+  --logo-mark: #ffffff;         /* Original: weiß auf dunkel */
+}
+[data-stil="creme"] {
+  /* D: Aufbau wie olive, Grund wie A (Cloud Dancer), Deutsch in Burgund (Grundfarbe von C),
+     Arabisch schwarz, Linien und Raute dunkles Gold wie A */
+  --bg: #f0eee9;
+  --bg-2: #e6e2d8;
+  --text: #4a0f1c;              /* Burgund – Kontrast ≈ 13 : 1 */
+  --muted: rgba(74, 15, 28, .78);
+  --accent: #7a600f;            /* dunkles Gold – ≈ 5 : 1 */
+  --ar: #000000;                /* Arabisch schwarz */
+  --line: rgba(74, 15, 28, .14);
+  --veg: #3c6a2a;               /* Blattgrün */
+  --logo-mark: #000000;         /* Original: schwarz auf hell */
+}
+
+[data-stil="karten"],
+[data-stil="teller"] {
+  /* E und F: Farben wie D – Grund Cloud Dancer, Deutsch in Burgund, Arabisch schwarz, Linien und Raute dunkles Gold.
+     E: weißer Hintergrund, darauf Karten in Cloud Dancer. */
+  --bg: #f0eee9;
+  --bg-2: #e6e2d8;
+  --text: #4a0f1c;
+  --muted: rgba(74, 15, 28, .78);
+  --accent: #7a600f;
+  --ar: #000000;
+  --line: rgba(74, 15, 28, .14);
+  --veg: #3c6a2a;
+  --logo-mark: #000000;
+}
+
+:root {
+  /* Nur auf den Bildschirmen (bildschirme/schriften/); die Website behält Fraunces, Inter, Reem Kufi.
+     Die alten Schriften stehen jeweils als Ersatz dahinter. */
+  --f-head: "Gambetta", "Fraunces", Georgia, serif;     /* Überschriften, Gerichte */
+  --f-text: "Switzer", "Inter", system-ui, sans-serif;  /* Preise, Beschreibungen, Legende */
+  --f-ar: "Amiri", "Reem Kufi", "Noto Kufi Arabic", serif;
+}
+
+/* ---------- Grundgerüst ---------- */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); cursor: none; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+
+.stage {
+  --fit: 1;
+  position: fixed; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform-origin: center center;
+  color: var(--text); background: var(--bg);
+  font-family: var(--f-text);
+  overflow: hidden;
+  opacity: 0; transition: opacity .8s ease;
+}
+.is-ready .stage { opacity: 1; }
+
+/* Original-Logo (images/logo/zatar-logo.svg, wie auf der Tüte) – einfarbig */
+.brand {
+  height: 150px; aspect-ratio: 756.8 / 628.7; flex: none; background: var(--logo-mark);
+  -webkit-mask: url("../images/logo/zatar-logo.svg") center / contain no-repeat;
+          mask: url("../images/logo/zatar-logo.svg") center / contain no-repeat;
+}
+
+/* Beschriftung zwischen zwei Linien – wie „—— Pizzeria & arabische Gebäck ——“ auf der Tüte */
+.ruled {
+  display: flex; align-items: center; gap: 18px; margin: 0;
+  font: 500 23px/1.2 var(--f-head); color: var(--muted);
+  white-space: nowrap;
+}
+.ruled::before, .ruled::after { content: ""; flex: 1 0 24px; height: 1.5px; background: currentColor; opacity: .55; }
+
+/* ---------- Menü-Tafel ---------- */
+.board { height: 100%; display: grid; grid-template-columns: 440px minmax(0, 1fr); }
+
+/* Seitenleiste */
+.panel {
+  min-height: 0; padding: 56px 40px 44px; background: var(--bg-2);
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; row-gap: 40px;
+}
+.panel__brand { display: grid; justify-items: center; row-gap: 26px; }
+.panel__brand .ruled { width: 100%; }
+.panel__media { min-height: 0; display: grid; align-content: center; position: relative; }
+/* Foto randlos über die ganze Breite der Seitenleiste (bis an den Bildschirmrand), füllt den Platz
+   zwischen Logo und Empfehlungen – wie ein Bild im Magazin, nicht wie ein eingeklebtes Kästchen */
+.panel__media.has-photo { margin-inline: -40px; }
+.panel__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; display: block; }
+/* Freigestelltes Gericht (PNG mit transparentem Hintergrund): liegt frei auf der Seitenleiste,
+   mit weichem Schatten – passt so auf jede der drei Grundfarben */
+.panel__media.is-cutout { margin-inline: -24px; }
+.is-cutout .panel__photo {
+  object-fit: contain; object-position: 50% 50%;
+  filter: drop-shadow(0 26px 22px rgba(0, 0, 0, .28)) drop-shadow(0 6px 6px rgba(0, 0, 0, .18));
+}
+.panel__intro {
+  margin: 0; text-align: center; text-wrap: balance;
+  font: italic 400 34px/1.35 var(--f-head); color: var(--text);
+}
+.panel__intro-ar {
+  margin: 18px 0 0; text-align: center; text-wrap: balance;
+  font: 400 38px/1.5 var(--f-ar); color: var(--ar, var(--accent));
+}
+/* Platzhalter nur in der Vorschau (vorschau=1), damit man sieht, wo ein Foto hinkommt */
+.panel__ph {
+  height: 100%; max-height: 420px; display: grid; place-content: center; gap: 8px; text-align: center;
+  border: 2px dashed var(--line); color: var(--muted); font: 500 20px/1.4 var(--f-text);
+}
+.panel__ph code { font: 400 17px/1.4 ui-monospace, monospace; }
+
+
+/* Hauptbereich */
+.main {
+  min-height: 0; padding: 44px 64px 30px 68px;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 22px;
+}
+.cats { min-height: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 80px; }
+.cat { min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+
+.head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 30px;
+  padding-bottom: 14px; margin-bottom: 4px; border-bottom: 2px solid var(--accent);
+}
+.head__title { margin: 0; font: 600 calc(68px * var(--hf, 1))/1 var(--f-head); letter-spacing: -.01em; white-space: nowrap; }
+.head__ar { font: 700 calc(68px * var(--hf, 1))/1 var(--f-ar); color: var(--ar, var(--accent)); white-space: nowrap; }
+.board--n1 .head__title { font-size: calc(76px * var(--hf, 1)); }
+.board--n1 .head__ar { font-size: calc(76px * var(--hf, 1)); }
+
+.list {
+  list-style: none; margin: 0; padding: 0; min-height: 0; overflow: hidden;
+  display: grid; grid-auto-flow: column;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(auto, 1fr));   /* gleich hoch, aber eine Zeile darf wachsen */
+  column-gap: 72px;
+}
+.item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name price" "desc ar";
+  align-content: center; align-items: baseline; column-gap: 24px; row-gap: calc(3px * var(--fit));
+  border-bottom: 1px solid var(--line); padding: calc(6px * var(--fit)) 0;
+}
+.item:last-child, .item.is-col-end { border-bottom: 0; }
+.item__name {
+  grid-area: name; display: flex; align-items: center; gap: 12px; min-width: 0;
+  font: 600 calc(38px * var(--fit) * var(--nf, 1))/1.08 var(--f-head); white-space: nowrap;
+}
+.item__price {
+  grid-area: price; justify-self: end;
+  font: 600 calc(38px * var(--fit))/1.08 var(--f-head); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.item__desc {
+  grid-area: desc; min-width: 0; text-wrap: pretty;
+  font: 400 calc(22px * var(--fit) * var(--df, 1))/1.25 var(--f-text); color: var(--muted);
+}
+.item__ar {
+  grid-area: ar; justify-self: end; white-space: nowrap;
+  font: 700 calc(36px * var(--fit) * var(--nf, 1))/1.05 var(--f-ar); color: var(--ar, var(--accent));
+}
+.item.no-desc { grid-template-areas: "name ar price"; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+.item.no-desc .item__price { min-width: 3.6em; text-align: right; }
+
+/* Empfehlung des Hauses: kleine Raute in der Akzentfarbe */
+.mark { flex: none; width: .34em; height: .34em; background: var(--accent); transform: rotate(45deg); margin-right: .12em; }
+
+/* Vegetarisch / vegan: Blatt im Kreis (Ring = vegetarisch, gefüllt = vegan, gestrichelt + * = auf Wunsch vegan) */
+.tag {
+  --sz: calc(32px * var(--fit) * var(--nf, 1));
+  flex: none; position: relative;
+  display: inline-grid; place-items: center; width: var(--sz); height: var(--sz);
+  border: calc(2.5px * var(--fit)) solid var(--veg); border-radius: 50%; color: var(--veg);
+}
+.tag__leaf {
+  width: 62%; height: 62%; background: currentColor;
+  -webkit-mask: url("blatt.svg") center / contain no-repeat; mask: url("blatt.svg") center / contain no-repeat;
+}
+.tag--vegan { background: var(--veg); color: var(--bg); }
+.tag--wunsch { border-style: dashed; margin-right: .3em; }
+.tag--wunsch::after {
+  content: "*"; position: absolute; top: -.3em; right: -.5em;
+  font: 700 calc(24px * var(--fit))/1 var(--f-text); color: var(--veg);
+}
+
+.foot {
+  display: flex; justify-content: space-between; align-items: center; gap: 40px;
+  padding-top: 18px; border-top: 1px solid var(--line);
+  font: 400 22px/1.3 var(--f-text); color: var(--muted); white-space: nowrap;
+}
+.foot__legend { display: inline-flex; align-items: center; gap: 30px; }
+.foot__key { display: inline-flex; align-items: center; gap: 12px; }
+.foot__key .mark { font-size: 40px; margin: 0; }
+.foot .tag { --sz: 30px; border-width: 2.5px; }
+.foot .tag--wunsch { margin-right: 6px; }
+.foot .tag--wunsch::after { font-size: 22px; }
+
+/* ---------- Video-Wand ---------- */
+.vid { position: absolute; inset: 0; background: var(--bg); }
+.vid__player { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.vid__fallback {
+  position: absolute; inset: 0; display: none; place-content: center; justify-items: center; text-align: center;
+}
+.is-fallback .vid__fallback { display: grid; }
+.is-fallback .vid__player, .is-fallback .brand--corner { display: none; }
+.brand--hero { height: 400px; }
+.vid__fallback .ruled { width: 760px; margin-top: 56px; font-size: 30px; }
+.vid__slogan { display: flex; align-items: baseline; justify-content: center; gap: 44px; margin: 40px 0 0; }
+.vid__tag { margin: 0; font: italic 400 54px/1.2 var(--f-head); }
+.vid__sep { width: 1.5px; height: 56px; align-self: center; background: var(--accent); }
+.vid__tag-ar { margin: 0; font: 700 66px/1.2 var(--f-ar); color: var(--ar, var(--accent)); }
+.vid__insta { margin: 64px 0 0; font: 500 26px/1 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.brand--corner {
+  position: absolute; right: 44px; bottom: 40px; height: 96px;
+  background: #ffffff; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .55));   /* auf dem Video immer weiß */
+}
+
+/* =========================================================
+   Stil „olive“ (und „creme“ = D, gleicher Aufbau in hellen Farben) – eigenes Konzept: wie eine gedruckte Speisekarte
+   - Doppelter Goldrahmen um den ganzen Bildschirm; das Logo unterbricht die obere Linie,
+     die Legende die untere (klassische Kartengestaltung, keine Kästen, keine Karten).
+   - Symmetrisch: in der Mitte das Gericht frei (ohne Rahmen), links und rechts die Karte.
+     Eine Kategorie: Logo und Titel oben über die ganze Breite.
+   - Punktlinie zwischen Gericht und Preis statt Trennlinien.
+   ========================================================= */
+.item__lead { display: none; }
+
+.tafel {
+  position: relative; height: 100%;
+  display: grid; grid-template-columns: minmax(0, 1fr) 410px minmax(0, 1fr); column-gap: 56px;
+  padding: 70px 80px 72px;
+}
+/* Eine Kategorie (Bildschirm 1): Kopf mit Logo und Titel über die ganze Breite,
+   darunter die Karte links und rechts, in der Mitte schmal das Gericht */
+.tafel--single {
+  grid-template-columns: minmax(0, 1fr) 340px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 48px; row-gap: 18px; padding-inline: 66px;
+}
+.tafel::before, .tafel::after { content: ""; position: absolute; pointer-events: none; border: 1.5px solid var(--accent); }
+.tafel::before { inset: 26px; opacity: .8; }
+.tafel::after { inset: 36px; border-width: 1px; opacity: .4; }
+
+.tafel__side { min-height: 0; min-width: 0; display: grid; }
+
+/* Mitte */
+.tafel__mid {
+  position: relative; z-index: 1; min-height: 0; margin-top: -64px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  text-align: center;
+}
+.tafel--single .tafel__mid { margin-top: 0; }
+.tafel__brand { background: var(--bg); padding: 0 36px; }
+.tafel__brand .brand { height: 124px; }
+.tafel__sub { margin: -4px 0 2px; font: italic 400 27px/1.2 var(--f-head); color: var(--muted); }
+
+/* Kopf (eine Kategorie) */
+.tafel__top {
+  grid-column: 1 / -1; position: relative; z-index: 1; margin-top: -64px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; column-gap: 40px;
+}
+.tafel__title { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.tafel__title .tafel__sub { margin-top: 4px; }
+.tafel .head--top {
+  justify-content: center; align-items: baseline; gap: 26px;
+  margin: 10px 0 0; padding: 0 44px 10px; border-bottom: 5px double var(--accent);
+}
+.tafel .head--top .head__title { font: italic 400 calc(74px * var(--hf, 1))/1 var(--f-head); }
+.tafel .head--top .head__ar { font-size: calc(62px * var(--hf, 1)); line-height: 1; }
+.tafel__corner { align-self: stretch; min-height: 0; display: grid; place-items: end center; }
+.tafel__corner .tafel__dish { max-height: 220px; }
+/* Videos in den Ecken oben (Stil D): Höhe fest, Breite nach Seitenverhältnis */
+.tafel__corner .tafel__vid { height: 232px; max-height: 232px; width: auto; max-width: 100%; }
+/* Szenen-Video (mit Raum im Hintergrund): alle Ränder laufen breit ins Creme aus */
+.tafel__corner .tafel__vid--szene {
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 52%, rgba(0,0,0,.6) 74%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 52%, rgba(0,0,0,.6) 74%, transparent 100%);
+}
+
+/* Gericht frei, ohne Rahmen: Freisteller (PNG) mit weichem Schatten, Foto (JPG) mit feiner Goldlinie */
+.tafel__media {
+  flex: 1 1 0; min-height: 0; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+}
+.tafel__dish { display: block; width: 100%; min-height: 0; object-fit: contain; flex: 0 1 auto; }
+.tafel__dish.is-cutout { filter: drop-shadow(0 26px 22px rgba(0, 0, 0, .5)) drop-shadow(0 6px 6px rgba(0, 0, 0, .3)); }
+.tafel__dish:not(.is-cutout) {
+  aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px;
+  outline: 1px solid var(--accent); outline-offset: 7px;
+}
+/* Mehrere Gerichte untereinander, jedes mit kleiner Beschriftung (Deutsch · Arabisch) */
+.tafel__fig {
+  flex: 1 1 0; min-height: 0; width: 100%; margin: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+}
+.tafel__fig .tafel__dish { flex: 0 1 auto; min-height: 0; max-height: 100%; width: 100%; }
+/* Video in D „creme“: Manakish mit Dampf, auf Tafel-Creme gerendert. Die Ränder laufen weich aus,
+   damit kein Kasten sichtbar wird. Das Video füllt nur den freien Platz über der Beschriftung. */
+.tafel__fig .tafel__vid { flex: 1 1 0; height: 0; max-height: none; }
+/* Hochformat-Video (Handarbeit): breiter weicher Rand, weil der Videountergrund nie ganz exakt das Creme trifft */
+.tafel__vid--hoch {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent) !important;
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent) !important;
+}
+.tafel__vid {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 94%, transparent);
+  mask-composite: intersect;
+}
+.tafel__fig figcaption { display: flex; align-items: baseline; justify-content: center; gap: 14px; white-space: nowrap; }
+.tafel__cap { font: italic 400 36px/1.1 var(--f-head); color: var(--text); }
+.tafel__cap-ar { font: 700 32px/1.1 var(--f-ar); color: var(--ar, var(--accent)); }
+.tafel__fig + .tafel__fig { padding-top: 16px; border-top: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+.tafel__intro { display: grid; gap: 14px; }
+.tafel__intro .panel__intro { margin: 0; font-size: 31px; }
+.tafel__intro .panel__intro-ar { margin: 0; font-size: 34px; }
+.tafel__dish + .tafel__intro { padding-top: 24px; border-top: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* Karte links und rechts */
+.tafel .head {
+  padding-bottom: 12px; margin-bottom: 8px; border-bottom: 5px double var(--accent);
+}
+.tafel .head__title { font: italic 400 calc(60px * var(--hf, 1))/1 var(--f-head); }
+.tafel .head__ar { font-size: calc(56px * var(--hf, 1)); }
+
+/* Arabischer Name in derselben Zeile wie der deutsche (Gericht · Arabisch ····· Preis),
+   die Beschreibung darunter über die volle Breite. Reicht der Platz nicht, setzt screen.js
+   .ar-below: dann steht das Arabische wie zuvor unten rechts. */
+:is(.tafel, .side-ar) .item,
+:is(.tafel, .side-ar) .item.no-desc {
+  grid-template-columns: minmax(0, max-content) auto minmax(12px, 1fr) auto;
+  grid-template-areas: "name ar lead price" "desc desc desc desc";
+  align-items: baseline; column-gap: 12px; border-bottom: 0; padding: calc(7px * var(--fit)) 0;
+}
+:is(.tafel, .side-ar) .item__ar { margin-left: 10px; }
+:is(.tafel, .side-ar) .item.ar-below {
+  grid-template-columns: minmax(0, max-content) minmax(28px, 1fr) auto;
+  grid-template-areas: "name lead price" "desc desc ar";
+}
+:is(.tafel, .side-ar) .item.ar-below .item__ar { margin-left: 0; }
+:is(.tafel, .side-ar) .item__lead {
+  display: block; grid-area: lead; align-self: baseline; height: 4px; margin-bottom: 7px;
+  background: radial-gradient(circle, var(--accent) 1.4px, transparent 1.8px) 0 50% / 11px 4px repeat-x;
+  opacity: .75;
+}
+:is(.tafel, .side-ar) .item.no-desc .item__price { min-width: 0; }
+/* F: wie im Beispiel ohne Punktlinie – der Abstand bleibt */
+.teller .item__lead { background: none; }
+
+/* Legende sitzt in der unteren Rahmenlinie */
+.tafel .foot {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 1;
+  justify-content: center; gap: 36px; padding: 0 32px; border: 0;
+  background: var(--bg); font-size: 21px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage { transition: none; }
+}
+
+
+/* =========================================================
+   Stil E „karten“ – nach Pinterest-Beispiel 1
+   Weißer Grund, darauf helle Karten mit runden Ecken und weichem Schatten (modern, ohne Rahmen).
+   Links eine Leiste (Logo, Spruch, Legende), rechts die Gerichte; Gerichte mit Foto als große Karte.
+   ========================================================= */
+.karten {
+  position: relative; height: 100%;
+  display: grid; grid-template-columns: 372px minmax(0, 1fr); column-gap: 28px;
+  padding: 34px 36px; background: #ffffff;
+}
+.karten__side, .karte, .feat {
+  background: var(--bg); border-radius: 26px;
+  box-shadow: 0 14px 34px rgba(74, 15, 28, .08), 0 2px 6px rgba(74, 15, 28, .06);
+}
+.karten__side {
+  min-height: 0; min-width: 0; padding: 46px 26px 34px;
+  display: flex; flex-direction: column; align-items: center; gap: 30px; text-align: center;
+}
+.karten__brand { width: 100%; display: grid; justify-items: center; row-gap: 22px; }
+.karten__brand .brand { height: 156px; }
+.karten__brand .ruled { width: 100%; font-size: 21px; gap: 12px; }
+.karten__brand .ruled::before, .karten__brand .ruled::after { flex-basis: 12px; }
+.slogan { margin: auto 0; display: grid; gap: 10px; }
+.slogan__de { font: italic 400 38px/1.15 var(--f-head); color: var(--text); }
+.slogan__ar { font: 700 46px/1.45 var(--f-ar); color: var(--ar, var(--accent)); }
+/* Bildschirm 2 und 3: die zwei Gerichtsfotos in der Leiste, oben das der linken, unten das der rechten Spalte */
+.karten__fotos { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+.karten__foto { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 14px 18px rgba(74, 15, 28, .16)); }
+.karten__foto.plate--flach { transform: scale(.9); }
+.karten__legend {
+  align-self: stretch; display: grid; justify-items: start; gap: 14px;
+  padding-top: 22px; border-top: 1px solid var(--line);
+  font: 400 22px/1.3 var(--f-text); color: var(--muted);
+}
+.karten__legend .foot__key, .karten__legend { white-space: nowrap; }
+.karten__legend .foot__key { display: inline-flex; align-items: center; gap: 12px; }
+.karten__legend .mark { font-size: 40px; margin: 0; }
+.karten__legend .tag { --sz: 30px; border-width: 2.5px; }
+.karten__legend .tag--wunsch { margin-right: 6px; }
+.karten__legend .tag--wunsch::after { font-size: 22px; }
+.karten__note { margin: 0; font: 400 19px/1.3 var(--f-text); color: var(--muted); }
+
+.karten__main { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); row-gap: 22px; }
+.karten__title { display: flex; justify-content: center; }
+.karten__heads { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 28px; }
+.head--karten {
+  justify-content: center; gap: 26px; margin: 0; padding: 0 30px 12px;
+  border-bottom: 2px solid var(--accent); justify-self: center; max-width: 100%; min-width: 0;
+}
+.karten .head--karten .head__title { font: italic 400 calc(70px * var(--hf, 1))/1 var(--f-head); color: var(--text); }
+.karten .head--karten .head__ar { font-size: calc(62px * var(--hf, 1)); line-height: 1; color: var(--ar, var(--accent)); }
+
+.karten__body { min-height: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 26px; }
+/* Bildschirm 1: die Gerichte mit Foto quer als obere Reihe, darunter zwei breite Listen */
+.karten__body.has-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); row-gap: 24px; }
+.has-feats .karten__feats { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; }
+.has-feats .feat { grid-template-rows: none; grid-template-columns: 290px minmax(0, 1fr); height: 230px; }
+.has-feats .feat__img { padding: 14px 10px 14px 16px; }
+.has-feats .feat__text { align-content: center; padding: 18px 28px 18px 14px; }
+.karte { min-height: 0; min-width: 0; padding: 12px 28px; display: grid; }
+
+.karten__feats { min-height: 0; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); row-gap: 26px; }
+.feat { min-height: 0; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.feat__img { min-height: 0; display: grid; place-items: center; padding: 16px 20px 6px; background: var(--bg-2); }
+.feat__img img {
+  max-width: 100%; max-height: 100%; object-fit: contain; display: block;
+  filter: drop-shadow(0 18px 16px rgba(0, 0, 0, .28)) drop-shadow(0 4px 5px rgba(0, 0, 0, .18));
+}
+.feat__text {
+  padding: 14px 24px 18px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "name ar" "desc desc" "price price";
+  align-items: baseline; column-gap: 16px; row-gap: 6px;
+}
+.feat__name { grid-area: name; margin: 0; display: flex; align-items: center; gap: 12px; white-space: nowrap; font: 600 40px/1.1 var(--f-head); }
+.feat__price { grid-area: price; font: 600 44px/1.1 var(--f-head); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.feat__desc { grid-area: desc; margin: 0; font: 400 21px/1.25 var(--f-text); color: var(--muted); }
+.feat__ar { grid-area: ar; justify-self: end; min-width: 0; font: 700 36px/1.05 var(--f-ar); color: var(--ar, var(--accent)); white-space: nowrap; }
+.feat .tag { --sz: 32px; }
+
+/* =========================================================
+   Stil F „teller“ – nach Pinterest-Beispiel 2
+   Heller Grund, freigestellte Gerichte ragen an den Ecken aus dem Bild, großer Titel in der Mitte,
+   keine Kästen und keine Linien zwischen den Zeilen. Farben wie D.
+   ========================================================= */
+.teller {
+  position: relative; height: 100%; overflow: hidden;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; row-gap: 24px;
+  padding: 36px 96px 32px;
+}
+.plate { position: absolute; z-index: 0; width: 500px; pointer-events: none; filter: drop-shadow(0 26px 24px rgba(0, 0, 0, .28)) drop-shadow(0 6px 6px rgba(0, 0, 0, .16)); }
+.plate--1 { left: -150px; top: -120px; transform: rotate(-12deg); }
+.plate--2 { right: -140px; top: -110px; transform: rotate(9deg); }
+.plate--3 { left: -190px; bottom: -190px; transform: rotate(8deg); }
+.plate--4 { right: -190px; bottom: -190px; transform: rotate(-10deg); }
+/* Bildschirme mit zwei Kategorien: Teller ragen weiter von oben herein, damit die Spaltentitel frei bleiben */
+.teller:not(.teller--single) .plate { width: 440px; }
+.teller:not(.teller--single) .plate--1 { left: -130px; top: -215px; }
+.teller:not(.teller--single) .plate--2 { right: -150px; top: -255px; }
+.teller:not(.teller--single) .plate--1 { left: -175px; top: -245px; }
+/* Querformat (z. B. Teeglas): kleiner und tiefer, damit Glas und Untertasse ganz zu sehen sind */
+.teller:not(.teller--single) .plate--flach { width: 290px; right: 22px; top: -58px; transform: rotate(4deg); }
+
+.teller__top { position: relative; z-index: 1; padding-bottom: 4px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.teller__top .brand { height: 104px; }
+/* Mehrere Kategorien: Kopf wie Bildschirm 1, jede Spalte mit eigenem Titel im Stil von „Manakish“ */
+.teller__title--col { align-self: center; margin: 0 0 4px; padding-bottom: 8px; font-size: calc(70px * var(--hf, 1)); }
+.teller__title--col .teller__title-ar { font-size: calc(60px * var(--hf, 1)); }
+.teller:not(.teller--single) .teller__top .brand { height: 92px; }
+.teller:not(.teller--single) .teller__sub { margin-top: 8px; }
+.teller:not(.teller--single) { row-gap: 12px; padding-top: 28px; padding-bottom: 24px; }
+.teller__title { margin: 6px 0 0; padding-bottom: 16px; max-width: 100%; display: flex; align-items: baseline; gap: 30px; white-space: nowrap; font: 600 calc(104px * var(--hf, 1))/1 var(--f-head); letter-spacing: -.015em; }
+.teller__title-ar { font: 700 calc(88px * var(--hf, 1))/1.15 var(--f-ar); color: var(--ar, var(--accent)); }
+.teller__sub { margin: 12px 0 0; font: 600 21px/1 var(--f-text); letter-spacing: .24em; text-transform: uppercase; color: var(--accent); }
+
+.teller__body { position: relative; z-index: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 60px; }
+/* Bildschirm 1: die erste Spalte (Zatar-Sorten mit den längsten Namen) etwas breiter */
+.teller--single .teller__body { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr) minmax(0, .94fr); }
+.teller__col { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.teller__col .list { flex: 1 1 0; }
+.teller__cat {
+  margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+  font: 800 calc(46px * var(--hf, 1))/1.1 var(--f-text); letter-spacing: .03em; text-transform: uppercase;
+}
+.teller__cat-ar { font: 700 48px/1 var(--f-ar); color: var(--ar, var(--accent)); text-transform: none; letter-spacing: 0; }
+.teller .item { border-bottom: 0; }
+.teller .foot { position: relative; z-index: 1; }

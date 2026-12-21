@@ -2,5 +2,6 @@
 User-agent: *
 Allow: /
 Disallow: /druck/
+Disallow: /bildschirme/
 
 Sitemap: https://zatar-restaurant.de/sitemap.xml

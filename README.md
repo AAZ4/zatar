@@ -30,6 +30,16 @@ Statische One-Page-Website (HTML/CSS/JS, kein Build nötig) für **Zatar – Ara
 npx http-server -p 5500
 ```
 
+## Bildschirme im Restaurant (`bildschirme/`)
+Vier 50-Zoll-Bildschirme (quer), von links: 1 Manakish · 2 Fatayer & Arabische Teller · 3 Pizza & Getränke · 4 Werbevideos.
+- Vorschau aller vier nebeneinander mit Stil-Umschalter: `bildschirme/index.html`
+- Starten am Mac: Doppelklick auf `bildschirme/starten.command` – startet den Webserver (Port 5500) und öffnet die vier Bildschirme in Chrome im Vollbild. Stil, Bildschirm-Positionen und Auswahl oben im Skript einstellen; `starten.command vorschau` öffnet nur die Übersicht. Beenden: Terminal-Fenster schließen oder Ctrl+C
+- Je Bildschirm im Vollbild: `bildschirme/screen.html?nr=1` … `?nr=4`, Stil mit `&stil=cloud` (Pantone 11-4201 TCX „Cloud Dancer“, Wandfarbe, Logo schwarz-weiß), `olive` (Hausfarben, eigenes Layout: Goldrahmen wie eine gedruckte Karte, Gericht frei in der Mitte, Punktlinien zum Preis), `burgund` (tiefes Burgunderrot mit Gold) oder `creme` (Aufbau wie olive auf hellem Grund, Deutsch burgund, Arabisch schwarz)
+- Gerichte und Preise kommen aus `js/menu.js`; Aufteilung, Standard-Stil und Videoliste in `bildschirme/config.js`; Videos nach `bildschirme/videos/`
+- Fotos für die Seitenleiste (Bildschirm 1–3): nach `bildschirme/fotos/` legen und in `config.js` als `foto: "fotos/…"` eintragen – ohne Foto steht dort die Einleitung der Kategorie; in der Vorschau zeigt ein Platzhalter die Stelle
+- Schriften nur auf den Bildschirmen (lokal in `bildschirme/schriften/`): Gambetta + Switzer (Fontshare, ITF Free Font License – Dateien nicht einzeln weitergeben) und Amiri fürs Arabische (SIL OFL); die Website bleibt bei Fraunces, Inter, Reem Kufi
+- Nicht für Suchmaschinen (`noindex`, `robots.txt`)
+
 ## Vor dem Livegang – TODO
 
 ### Pflicht (rechtlich, vor dem Entfernen von `noindex`)

@@ -169,9 +169,16 @@
     // Ebene und folgt der Scroll-Position. Scrollt das Handy nativ, kommt die Position zu spät an
     // und es ruckelt – mit syncTouch laufen Seite und 3D-Bild im selben Takt.
     if (window.Lenis) {
+      // Scroll-Gefühl einstellen:
+      //   SCHWUNG     – wie weit die Seite nach einem Wisch am Handy weitergleitet (kleiner = ruhiger, kürzer)
+      //   AUSROLLEN   – wie schnell sie danach zum Stehen kommt (kleiner = sanfter, länger)
+      //   MAUSRAD     – Strecke pro Mausrad-/Trackpad-Schritt am Laptop (1 = Standard)
+      const SCHWUNG = 16;
+      const AUSROLLEN = 0.07;
+      const MAUSRAD = 0.85;
       const lenis = new window.Lenis({
-        lerp: 0.09, smoothWheel: true,
-        syncTouch: true, syncTouchLerp: 0.085, touchInertiaMultiplier: 30
+        lerp: 0.09, smoothWheel: true, wheelMultiplier: MAUSRAD,
+        syncTouch: true, syncTouchLerp: AUSROLLEN, touchInertiaMultiplier: SCHWUNG
       });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(time => lenis.raf(time * 1000));
@@ -245,10 +252,11 @@
 
     // Handy: ruhige, saubere Einblendung – Karussells gleiten als Ganzes von rechts herein
     mm.add("(max-width: 860px)", () => {
+      // Karussell-Karten nur sanft einblenden – kein seitliches Hereingleiten mehr, das wirkte beim Scrollen wie Wackeln
       gsap.utils.toArray(".carousel").forEach(row => {
         gsap.from(row.children, {
-          x: isRtl ? -60 : 60, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.08,
-          scrollTrigger: { trigger: row, start: "top 90%" }
+          opacity: 0, duration: 0.6, ease: "power1.out", stagger: 0.06, clearProps: "opacity",
+          scrollTrigger: { trigger: row, start: "top 92%" }
         });
       });
       gsap.utils.toArray(".feature, .spice").forEach(card => {
@@ -297,27 +305,31 @@
       gsap.from("#menu .menu__item", { y: 20, opacity: 0, duration: 0.5, stagger: 0.035, ease: "power2.out" });
     }));
 
-    // 3D-Neigung der Karten bei Mausbewegung (nur Desktop)
-    if (window.matchMedia("(pointer: fine)").matches) {
-      document.querySelectorAll(".dish, .review, .order__btn, .catering__card").forEach(card => {
-        const rx = gsap.quickTo(card, "rotateX", { duration: 0.5, ease: "power3" });
-        const ry = gsap.quickTo(card, "rotateY", { duration: 0.5, ease: "power3" });
-        gsap.set(card, { transformPerspective: 900 });
-        card.addEventListener("pointermove", e => {
-          const r = card.getBoundingClientRect();
-          ry(((e.clientX - r.left) / r.width - 0.5) * 12);
-          rx(((e.clientY - r.top) / r.height - 0.5) * -12);
-        });
-        card.addEventListener("pointerleave", () => { rx(0); ry(0); });
-      });
-    }
-
     // Nach dem Laden von Schriften Positionen neu berechnen
     if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
 
   /* ---------- Karussell (Handy): Punkte-Anzeige ---------- */
   document.querySelectorAll(".carousel").forEach(row => {
+    // Seitlich wischen: Lenis (syncTouch) blockiert sonst jede Wischbewegung mit auch nur leichtem
+    // Auf/Ab-Anteil. Beim ersten Fingerbewegen die Richtung erkennen; ist sie eher waagerecht,
+    // lässt Lenis diese Geste in Ruhe und der Browser scrollt die Karten-Reihe selbst.
+    let sx = 0, sy = 0, decided = false;
+    row.addEventListener("touchstart", e => {
+      const t = e.touches[0];
+      sx = t.clientX; sy = t.clientY; decided = false;
+      row.removeAttribute("data-lenis-prevent-touch");
+    }, { passive: true });
+    row.addEventListener("touchmove", e => {
+      if (decided) return;
+      const t = e.touches[0];
+      const dx = Math.abs(t.clientX - sx), dy = Math.abs(t.clientY - sy);
+      // Gleich bei der ersten Bewegung entscheiden: Blockiert Lenis sie, lässt iOS die ganze Geste nicht mehr seitlich zu
+      if (dx === 0 && dy === 0) return;
+      decided = true;
+      if (dx > dy * 0.75) row.setAttribute("data-lenis-prevent-touch", "");
+    }, { passive: true });
+
     const items = [...row.children];
     const dots = document.createElement("div");
     dots.className = "carousel-dots";

@@ -8,3 +8,11 @@ video/
 images/kunefe-*.jpg
 images/kunefe-*.png
 
+
+# macOS-Systemdateien (Ordneransicht) – gehören nicht ins Projekt
+.DS_Store
+
+# Bildschirme: Beispielbilder, Foto-Originale und noch nicht eingetragene Videos – nur lokal
+bildschirme/fotos/bsp*.png
+bildschirme/fotos/*.jpeg
+bildschirme/videos/vid*.mp4
