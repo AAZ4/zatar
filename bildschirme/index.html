@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <!-- Bildschirme haben feste Farben: Dunkelmodus des Browsers bzw. Dunkel-Erweiterungen (z. B. Dark Reader, Noir) nicht anwenden -->
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
   <title>Zatar – Bildschirme im Restaurant (Vorschau)</title>
   <link rel="icon" href="../images/favicon.svg?v=3" type="image/svg+xml">
   <link rel="stylesheet" href="../css/fonts.css">
@@ -29,6 +32,9 @@
     /* Rahmen = schmaler Fernsehrand; das Bild selbst ist exakt 16 : 9 wie ein Full-HD-Bildschirm */
     .tv__frame { position: relative; border-radius: 6px; padding: 5px; background: #111; box-shadow: 0 14px 28px -16px rgba(0,0,0,.6); }
     .tv__frame iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 2px; background: #000; overflow: hidden; }
+    /* G „hochkant“: Fernseher im Hochformat (9 : 16) */
+    .wall.is-hoch { width: min(100%, 1100px); margin: 0 auto; }
+    .wall.is-hoch .tv__frame iframe { aspect-ratio: 9 / 16; }
     .tv__label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
     .tv__label strong { font-weight: 600; }
     .tv__label a { color: var(--gold); font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -54,6 +60,7 @@
       <button type="button" data-stil="creme">D · Creme &amp; Burgund</button>
       <button type="button" data-stil="karten">E · Karten (Beispiel 1)</button>
       <button type="button" data-stil="teller">F · Teller (Beispiel 2)</button>
+      <button type="button" data-stil="hochkant">G · Wie F, hochkant</button>
     </div>
     <p class="desc" id="desc" aria-live="polite"></p>
 
@@ -75,6 +82,7 @@
           <li>Jeder Bildschirm bekommt einen Streaming-Stick oder Mini-PC mit Browser (z. B. Fire TV Stick mit „Silk“, Chromecast oder Raspberry Pi).</li>
           <li>Dort diese Adresse im Vollbild öffnen (Nummer 1–4 je Bildschirm):<br><code id="url">…/bildschirme/screen.html?nr=1&amp;stil=cloud</code></li>
           <li>Bildschirm-Abschaltung und Energiesparen im Gerät ausschalten.</li>
+          <li>Hochkant (Stil G): Dreht das Gerät das Bild nicht selbst, an die Adresse <code>&amp;drehen=90</code> anhängen (oder <code>-90</code>, je nach Aufhängung).</li>
         </ol>
       </section>
       <section>
@@ -96,6 +104,7 @@
         burgund: "Tiefes Burgunderrot mit Gold und Creme – warm, edel und appetitlich, hebt sich deutlich von der hellen Wand ab.",
         creme: "Aufbau wie B (Goldrahmen, Punktlinien), aber auf hellem Cloud-Dancer-Grund wie A: deutsche Schrift in Burgund, Arabisch schwarz, Linien dunkles Gold.",
         karten: "Nach Pinterest-Beispiel 1: weißer Grund, darauf helle Karten mit runden Ecken und weichem Schatten. Auf allen drei Bildschirmen gleich: links Logo und Legende, rechts oben zwei große Fotokarten mit Name und Preis, darunter die Gerichte in zwei Karten. Farben wie D, Schrift in hellerem Weinrot.",
+        hochkant: "Wie F, aber für Fernseher im Hochformat (hochkant aufgehängt, Fläche 1080 × 1920): Logo oben in der Mitte, Gerichte in einer breiten Spalte, bei zwei Kategorien untereinander. Fotos oben links und rechts neben dem Logo.",
         teller: "Nach Pinterest-Beispiel 2: heller Grund, freigestellte Gerichte ragen an den Ecken aus dem Bild, Logo oben in der Mitte, große Titel über den Spalten. Farben wie D, Schrift in hellerem Weinrot."
       };
       var buttons = document.querySelectorAll(".switch button");
@@ -103,6 +112,7 @@
       var links = document.querySelectorAll("#wall a");
       function show(stil) {
         buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.stil === stil)); });
+        document.getElementById("wall").classList.toggle("is-hoch", stil === "hochkant");
         frames.forEach(function (f, i) { f.src = "screen.html?nr=" + (i + 1) + "&stil=" + stil + "&vorschau=1"; });
         links.forEach(function (a, i) { a.href = "screen.html?nr=" + (i + 1) + "&stil=" + stil; });
         document.getElementById("desc").textContent = DESC[stil];

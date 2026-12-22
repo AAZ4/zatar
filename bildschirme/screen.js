@@ -1,6 +1,6 @@
 /*
  * Bildschirme im Restaurant – baut Menü-Tafel oder Video-Wand aus js/menu.js + bildschirme/config.js.
- * Adresse: screen.html?nr=1..4&stil=cloud|olive|burgund|creme|karten|teller
+ * Adresse: screen.html?nr=1..4&stil=cloud|olive|burgund|creme|karten|teller|hochkant
  */
 (function () {
   "use strict";
@@ -8,15 +8,19 @@
   var C = window.ZATAR_SCREENS || {};
   var M = window.ZATAR_MENU || {};
   var P = new URLSearchParams(location.search);
-  var STILE = ["olive", "cloud", "burgund", "creme", "karten", "teller"];
+  var STILE = ["olive", "cloud", "burgund", "creme", "karten", "teller", "hochkant"];
 
   var stil = P.get("stil");
   if (STILE.indexOf(stil) < 0) stil = STILE.indexOf(C.stil) >= 0 ? C.stil : "cloud";
+  /* G „hochkant“: wie F, aber für Fernseher im Hochformat (1080 × 1920) */
+  var hoch = stil === "hochkant";
+  if (hoch) stil = "teller";
   var nr = P.get("nr") || "1";
   var plan = (C.bildschirme || {})[nr] || (C.bildschirme || {})[1] || { bereiche: ["manakish"], spalten: 2 };
 
   document.documentElement.setAttribute("data-stil", stil);
   document.documentElement.setAttribute("data-nr", nr);
+  if (hoch) document.documentElement.setAttribute("data-format", "hoch");
   var stage = document.getElementById("stage");
 
   function esc(s) {
@@ -324,8 +328,8 @@
     var sub = '<p class="teller__sub">' + esc(C.unterzeile || "Arabische Bäckerei & Küche") + "</p>";
     var body, top;
     if (single) {
-      var its = first.items, per = Math.ceil(its.length / 3);
-      body = [0, 1, 2].map(function (i) {
+      var nc = hoch ? 1 : 3, its = first.items, per = Math.ceil(its.length / nc);   /* hochkant: eine breite Spalte */
+      body = (hoch ? [0] : [0, 1, 2]).map(function (i) {
         return '<section class="teller__col">' + listHtml(its.slice(i * per, (i + 1) * per), first, 1) + "</section>";
       }).join("");
       top = '<header class="teller__top">' + brand() + sub + titel(first) + "</header>";   /* Unterzeile direkt unter dem Logo, wie auf 2 und 3 */
@@ -340,7 +344,10 @@
     }
     stage.innerHTML =
       '<div class="teller side-ar' + (single ? " teller--single" : "") + (fotos.length ? " has-plates" : "") + '" data-nr="' + esc(nr) + '">' + plates + top +
-        '<div class="teller__body" style="--n:' + (single ? 3 : keys.length) + '">' + body + "</div>" +
+        '<div class="teller__body" style="--n:' + (hoch ? 1 : single ? 3 : keys.length) +
+          /* hochkant mit mehreren Kategorien: untereinander, Höhe nach Anzahl der Gerichte */
+          (hoch && !single ? ";grid-template-rows:" + keys.map(function (k) { return (M[k].items.length + 2.4) + "fr"; }).join(" ") : "") +
+          '">' + body + "</div>" +
         '<footer class="foot"><span class="foot__legend">' + legendHtml(c.used) + "</span>" +
           (C.fusszeile ? '<span class="foot__note">' + esc(C.fusszeile) + "</span>" : "") + "</footer>" +
       "</div>";
@@ -496,12 +503,14 @@
      ist es höher (z. B. 16:10), wird sie höher. Die Höhe bzw. Breite bleibt bei 1080 bzw. 1920 px,
      sodass Schriften gleich groß wirken. Extreme Formate werden begrenzt (dann schmale Ränder). */
   function scale() {
-    var w = window.innerWidth, h = window.innerHeight, W = 1920, H = 1080, s;
-    if (w / h >= 1920 / 1080) { s = h / 1080; W = Math.min(Math.round(w / s), 2592); }   /* bis 2,4 : 1 */
-    else { s = w / 1920; H = Math.min(Math.round(h / s), 1536); }                         /* bis 1,25 : 1 */
+    /* &drehen=90 oder -90: Seite gedreht ausgeben – für Fernseher, die hochkant hängen, das Bild aber quer bekommen */
+    var dreh = Number(P.get("drehen")) || 0, quer = Math.abs(dreh) % 180 === 90;
+    var w = quer ? window.innerHeight : window.innerWidth, h = quer ? window.innerWidth : window.innerHeight, BW = hoch ? 1080 : 1920, BH = hoch ? 1920 : 1080, W = BW, H = BH, s;
+    if (w / h >= BW / BH) { s = h / BH; W = Math.min(Math.round(w / s), hoch ? 1440 : 2592); }   /* quer: bis 2,4 : 1 – hochkant: bis 3 : 4 */
+    else { s = w / BW; H = Math.min(Math.round(h / s), hoch ? 2560 : 1536); }                    /* quer: bis 1,25 : 1 – hochkant: bis 9 : 21 */
     stage.style.width = W + "px";
     stage.style.height = H + "px";
-    stage.style.transform = "translate(-50%, -50%) scale(" + s + ")";
+    stage.style.transform = "translate(-50%, -50%)" + (dreh ? " rotate(" + dreh + "deg)" : "") + " scale(" + s + ")";
     return W + "x" + H;
   }
 

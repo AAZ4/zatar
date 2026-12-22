@@ -535,6 +535,9 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .teller:not(.teller--single) .plate--1 { left: -175px; top: -245px; }
 /* Querformat (z. B. Teeglas): kleiner und tiefer, damit Glas und Untertasse ganz zu sehen sind */
 .teller:not(.teller--single) .plate--flach { width: 290px; right: 22px; top: -58px; transform: rotate(4deg); }
+/* Bildschirm 1: Zatar und Sufiha weiter ins Bild, damit man die ganze Manakish sieht (frei von Titel und erster Zeile) */
+.teller[data-nr="1"] .plate--1 { width: 420px; left: -24px; top: -58px; }
+.teller[data-nr="1"] .plate--2 { width: 420px; right: -24px; top: -58px; }
 /* Bildschirm 2: die drei dreieckigen Fatayer gedreht in der freien Ecke – frei von Titel und erster Zeile */
 .teller[data-nr="2"] .plate--dreieck { width: 330px; left: -30px; top: -140px; transform: rotate(60deg); }
 /* Bildschirm 3 (Pizza & Getränke): kurze Getränkeliste → etwas mehr Kopfraum, damit Pizza und Teeglas fast ganz zu sehen sind */
@@ -566,3 +569,32 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .teller__cat-ar { font: 700 48px/1 var(--f-ar); color: var(--ar, var(--accent)); text-transform: none; letter-spacing: 0; }
 .teller .item { border-bottom: 0; }
 .teller .foot { position: relative; z-index: 1; }
+
+/* =========================================================
+   Stil G „hochkant“ – wie F, für Fernseher im Hochformat (Fläche 1080 × 1920).
+   Logo oben, Gerichte in einer breiten Spalte; bei zwei Kategorien stehen sie untereinander.
+   ========================================================= */
+[data-format="hoch"] .teller { padding: 30px 64px 34px; row-gap: 10px; }
+[data-format="hoch"] .teller__body { column-gap: 0; row-gap: 34px; }
+[data-format="hoch"] .teller--single .teller__body { grid-template-columns: minmax(0, 1fr); }
+[data-format="hoch"] .teller--single .teller__title { margin-top: 18px; }
+[data-format="hoch"] .teller:not(.teller--single) .teller__top { padding-bottom: 150px; }
+[data-format="hoch"] .teller__title--col { font-size: calc(80px * var(--hf, 1)); }
+[data-format="hoch"] .teller__title--col .teller__title-ar { font-size: calc(68px * var(--hf, 1)); }
+[data-format="hoch"] .teller .foot { flex-wrap: wrap; row-gap: 8px; }
+/* Fotos: oben links und rechts neben dem Logo, ganz frei vom Text */
+[data-format="hoch"] .teller[data-nr] .plate { width: 320px; }
+[data-format="hoch"] .teller[data-nr] .plate--1 { left: -70px; top: -60px; right: auto; transform: rotate(-10deg); }
+[data-format="hoch"] .teller[data-nr] .plate--2 { right: -70px; top: -56px; left: auto; transform: rotate(9deg); }
+[data-format="hoch"] .teller[data-nr] .plate--dreieck { width: 300px; left: -10px; top: -40px; transform: rotate(60deg); }
+[data-format="hoch"] .teller[data-nr] .plate--flach { width: 300px; right: 0; top: 6px; transform: rotate(3deg); }
+[data-format="hoch"] .teller[data-nr="3"] .teller__top { padding-bottom: 150px; }
+/* Bildschirm 2 hochkant: 24 Gerichte – Kopf knapp, Fotos kleiner neben dem Logo */
+[data-format="hoch"] .teller[data-nr="2"] .teller__top { padding-bottom: 0; }
+[data-format="hoch"] .teller[data-nr="2"] .teller__body { row-gap: 18px; }
+[data-format="hoch"] .teller[data-nr="2"] .plate { width: 250px; }
+[data-format="hoch"] .teller[data-nr="2"] .plate--dreieck { width: 240px; left: 0; top: -54px; }
+[data-format="hoch"] .teller[data-nr="2"] .plate--2 { right: -50px; top: -50px; }
+[data-format="hoch"] .teller[data-nr="2"] .teller__title--col { font-size: calc(70px * var(--hf, 1)); padding-bottom: 4px; }
+[data-format="hoch"] .teller[data-nr="2"] .teller__title--col .teller__title-ar { font-size: calc(60px * var(--hf, 1)); }
+
